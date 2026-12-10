@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REFILLIN - MVP</title>
+<style>
+:root{--blue:#20699b;--cyan:#69b9ce;--navy:#153c58;--bg:#f1f7fa;--ink:#213342}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:25px;letter-spacing:1px}.tag{font-size:12px;color:#cceaf4}
+nav button{background:transparent;border:1px solid #ffffff88;color:white;border-radius:20px;padding:9px 14px;cursor:pointer}
+.hero{padding:54px 7%;background:linear-gradient(115deg,#153c58,#20699b);color:white}
+.hero h1{font-size:clamp(29px,5vw,48px);max-width:760px;margin:0 0 12px}.hero p{line-height:1.6;max-width:650px;color:#e1f2f7}
+main{max-width:1120px;margin:auto;padding:30px 6%}.btn{background:var(--cyan);color:#10364e;font-weight:bold;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
+.card,.panel{background:white;border:1px solid #dce8ed;border-radius:13px;padding:19px;box-shadow:0 5px 15px #183d5410}
+.badge{display:inline-block;background:#e2f3f7;color:#20699b;border-radius:20px;padding:5px 9px;font-size:12px}
+h2{color:var(--blue)}.muted{color:#657986;line-height:1.5;font-size:14px}
+label{font-size:14px;font-weight:bold}input,select{width:100%;padding:10px;border:1px solid #c8d8df;border-radius:7px;margin:7px 0 13px}
+.hidden{display:none}.water{height:90px;border-radius:10px;background:linear-gradient(145deg,#e5f6fb,#b5e2ee);display:grid;place-items:center;font-size:40px;margin-bottom:14px}
+footer{background:#153c58;color:#d7eaf2;padding:25px 7%;font-size:13px;margin-top:40px}
+</style></head><body>
+<header><div><div class="logo">REFILLIN</div><div class="tag">Air minum lebih mudah, dekat, dan praktis.</div></div><nav><button onclick="page('catalog')">Cari Depot</button> <button onclick="page('order')">Pesanan</button></nav></header>
+<section class="hero"><h1>Temukan depot air isi ulang di sekitar Anda.</h1><p>Lihat informasi layanan, pilihan antar atau ambil sendiri, dan buat simulasi pesanan melalui satu halaman.</p><button class="btn" onclick="page('catalog')">Lihat katalog depot</button></section>
+<main>
+<section id="catalog"><h2>Katalog depot contoh</h2><p class="muted">Data di bawah hanya contoh untuk pengujian prototipe, bukan rekomendasi usaha atau data depot terverifikasi.</p>
+<div class="grid" id="depotlist"></div></section>
+<section id="detail" class="hidden"><button class="btn" onclick="page('catalog')">← Kembali</button><div class="panel" id="detailbox"></div></section>
+<section id="order" class="hidden"><h2>Simulasi pemesanan</h2><div class="panel">
+<p id="selected">Belum ada depot dipilih.</p><label>Jumlah galon</label><select id="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<label>Metode</label><select id="method"><option>Antar (simulasi)</option><option>Ambil sendiri</option></select>
+<label>Nama (simulasi)</label><input id="customer" placeholder="Nama Anda">
+<label>Catatan (opsional)</label><input id="note" placeholder="Contoh: galon diletakkan di depan kos">
+<button class="btn" onclick="review()">Tinjau ringkasan</button><p id="result" class="muted"></p>
+</div></section>
+<section class="panel" style="margin-top:24px"><h3>Catatan kepercayaan dan keamanan</h3><p class="muted">REFILLIN adalah perantara informasi/pemesanan. Prototipe ini tidak memeriksa kualitas air, izin, atau sanitasi depot. Pengguna perlu memeriksa informasi dan bukti yang relevan langsung kepada depot. Jangan menganggap daftar contoh sebagai depot nyata.</p></section>
+</main><footer>© 2026 REFILLIN · MVP untuk UAS Startup · Tidak ada pembayaran atau pesanan nyata.</footer>
+<script>
+const depots=[
+{id:1,name:"Depot Contoh A",area:"Area permukiman (simulasi)",price:"Rp6.000/galon (contoh)",hours:"08.00–20.00 (contoh)",delivery:"Antar dan ambil (simulasi)",desc:"Informasi layanan contoh untuk menguji pencarian."},
+{id:2,name:"Depot Contoh B",area:"Area kos (simulasi)",price:"Rp7.000/galon (contoh)",hours:"09.00–21.00 (contoh)",delivery:"Ambil sendiri (simulasi)",desc:"Informasi layanan contoh untuk membandingkan pilihan."},
+{id:3,name:"Depot Contoh C",area:"Area perumahan (simulasi)",price:"Rp6.500/galon (contoh)",hours:"07.00–19.00 (contoh)",delivery:"Antar terbatas (simulasi)",desc:"Informasi layanan contoh; bukan usaha terverifikasi."}
+];let chosen=null;
+const list=document.getElementById('depotlist');
+depots.forEach(d=>{list.innerHTML+=`<article class="card"><div class="water">💧</div><span class="badge">Data simulasi</span><h3>${d.name}</h3><p class="muted">${d.area}</p><b>${d.price}</b><p class="muted">${d.delivery}</p><button class="btn" onclick="details(${d.id})">Lihat detail</button></article>`});
+function page(id){['catalog','detail','order'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function details(id){chosen=depots.find(d=>d.id===id);document.getElementById('detailbox').innerHTML=`<span class="badge">Data simulasi</span><h2>${chosen.name}</h2><p>${chosen.desc}</p><p><b>Area:</b> ${chosen.area}</p><p><b>Harga:</b> ${chosen.price}</p><p><b>Jam:</b> ${chosen.hours}</p><p><b>Layanan:</b> ${chosen.delivery}</p><button class="btn" onclick="prepare()">Pilih depot ini</button>`;page('detail')}
+function prepare(){document.getElementById('selected').textContent='Depot dipilih: '+chosen.name+' (data simulasi)';page('order')}
+function review(){if(!chosen){document.getElementById('result').textContent='Pilih depot terlebih dahulu.';return}let name=document.getElementById('customer').value.trim();if(!name){document.getElementById('result').textContent='Isi nama simulasi.';return}document.getElementById('result').textContent=`Ringkasan simulasi: ${name} memilih ${qty.value} galon dari ${chosen.name}, metode ${method.value}. Tidak ada pesanan yang dikirim dan tidak ada pembayaran.`}
+</script></body></html>
